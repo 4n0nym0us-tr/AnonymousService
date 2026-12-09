@@ -1,0 +1,16 @@
+discord.com
+discordapp.com
+discord.media
+discord.gg
+discordmedia.io
+discordapp.io
+discordapp.net
+dis.gd
+*.discord.media
+*.discord.gg
+*.discord.com
+*.discordapp.com
+*.discordmedia.io
+*.discordapp.io
+*.discordapp.net
+*.dis.gd
