@@ -185,5 +185,6 @@ Açık bir lisans belirtilmemiştir. Aksi belirtilmedikçe tüm haklar yazar/yay
 ## Publishing / Yayın
 
 - **Published by / Yayınlayan:** Anonymous — `4n0nym0us-tr`
-- **Repository:** https://github.com/4n0nym0us-tr/AnonymousService
+- **Repository (GitHub):** https://github.com/4n0nym0us-tr/AnonymousService
+- **Mirror (self-hosted):** https://git.anonsec.tr/anonsec/anonymousservice
 - **Release assets:** `AnonymousService.zip` (bundled binaries + scripts)
