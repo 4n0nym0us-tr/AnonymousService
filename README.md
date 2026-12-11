@@ -96,6 +96,7 @@ AnonymousService also ships a **Linux** installer that auto-detects your distrib
 
 - Backend: **ByeDPI** (cross-platform DPI bypass proxy).
 - On Linux it runs as a **local SOCKS5 proxy** (`127.0.0.1:1080`) by default. Point your browser/system proxy to it.
+- During install, system DNS is switched to **Yandex DNS** (`77.88.8.8` / `2a02:6b8::feed:0ff`), matching the Windows build's resolver family. The original `/etc/resolv.conf` is backed up and restored on uninstall.
 - Auto-detects distro family (`apt`, `dnf`/`yum`, `pacman`, `zypper`, `apk`) and architecture (`x86_64`, `i686`, `aarch64`, `armv7l`, `armv6`, `mips`, `mipsel`, `powerpc`).
 - Requires `systemd` and root privileges.
 
@@ -202,6 +203,7 @@ AnonymousService, dağıtım ailesini ve CPU mimarisini otomatik tespit eden bir
 
 - Arka uç: **ByeDPI** (çapraz platform DPI aşma proxy'si).
 - Linux'ta varsayılan olarak **yerel SOCKS5 proxy** (`127.0.0.1:1080`) olarak çalışır. Tarayıcınızı/sistem proxy'nizi buna yönlendirin.
+- Kurulum sırasında sistem DNS'i Windows sürümüyle aynı aileden **Yandex DNS**'e (`77.88.8.8` / `2a02:6b8::feed:0ff`) geçirilir. Orijinal `/etc/resolv.conf` yedeklenir ve kaldırma sırasında geri yüklenir.
 - Dağıtım ailesini (`apt`, `dnf`/`yum`, `pacman`, `zypper`, `apk`) ve mimariyi (`x86_64`, `i686`, `aarch64`, `armv7l`, `armv6`, `mips`, `mipsel`, `powerpc`) otomatik algılar.
 - `systemd` ve yönetici (root) yetkisi gerektirir.
 

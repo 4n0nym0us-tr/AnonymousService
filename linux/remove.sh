@@ -26,5 +26,10 @@ if systemctl is-enabled --quiet "${SERVICE_NAME}.service" 2>/dev/null; then
 fi
 rm -f "${SERVICE_FILE}"
 systemctl daemon-reload
+# Restore DNS if we backed it up
+if [ -f /etc/resolv.conf.anonymousservice.bak ]; then
+    mv -f /etc/resolv.conf.anonymousservice.bak /etc/resolv.conf
+    log "Restored original /etc/resolv.conf"
+fi
 rm -rf "${INSTALL_DIR}"
 log "AnonymousService removed."

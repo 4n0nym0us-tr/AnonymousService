@@ -142,6 +142,25 @@ EOF
     log "Wrote config: ${CONFIG_FILE}"
 }
 
+setup_dns() {
+    local resolv="/etc/resolv.conf"
+    local backup="/etc/resolv.conf.anonymousservice.bak"
+    if [ ! -f "${backup}" ]; then
+        if [ -f "${resolv}" ]; then
+            cp -a "${resolv}" "${backup}"
+            log "Backed up ${resolv} to ${backup}"
+        fi
+    fi
+    # Use Yandex DNS (same family as the Windows build) while installed.
+    cat > "${resolv}" <<'EOF'
+# Managed by AnonymousService
+nameserver 77.88.8.8
+nameserver 77.88.8.1
+nameserver 2a02:6b8::feed:0ff
+EOF
+    log "Configured Yandex DNS in ${resolv}"
+}
+
 write_service() {
     cat > "${SERVICE_FILE}" <<EOF
 [Unit]
@@ -178,6 +197,7 @@ main() {
     detect_arch
     download_byedpi
     write_config
+    setup_dns
     write_service
     start_service
     log "Installation complete."
