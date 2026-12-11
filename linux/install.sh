@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+#
+# AnonymousService - Linux installer
+# Auto-detects distribution family and CPU architecture, then installs
+# ByeDPI (a cross-platform DPI circumvention proxy) as a systemd service.
+#
+# Usage: sudo bash install.sh
+#
+
+set -euo pipefail
+
+APP_NAME="AnonymousService"
+INSTALL_DIR="/opt/anonymousservice"
+BYEDPI_VERSION="0.17.3"
+BYEDPI_REPO="hufrea/byedpi"
+SERVICE_NAME="anonymousservice"
+CONFIG_FILE="${INSTALL_DIR}/anonymousservice.conf"
+SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
+
+# ---------- helpers ----------
+log() { echo "[${APP_NAME}] $*"; }
+die() { echo "[${APP_NAME}] ERROR: $*" >&2; exit 1; }
+
+require_root() {
+    if [ "$(id -u)" -ne 0 ]; then
+        die "This installer must be run as root (use: sudo bash install.sh)."
+    fi
+}
+
+detect_distro() {
+    if [ ! -f /etc/os-release ]; then
+        die "/etc/os-release not found; unsupported distribution."
+    fi
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    DISTRO_ID="${ID:-unknown}"
+    DISTRO_LIKE="${ID_LIKE:-}"
+    case "${DISTRO_ID} ${DISTRO_LIKE}" in
+        *debian*|*ubuntu*|*linuxmint*|*pop*|*kali*|*raspbian*)
+            PKG_MGR="apt" ;;
+        *fedora*|*rhel*|*centos*|*rocky*|*almalinux*|*amzn*)
+            if command -v dnf >/dev/null 2>&1; then PKG_MGR="dnf"; else PKG_MGR="yum"; fi ;;
+        *arch*|*manjaro*|*endeavouros*)
+            PKG_MGR="pacman" ;;
+        *opensuse*|*suse*)
+            PKG_MGR="zypper" ;;
+        *alpine*)
+            PKG_MGR="apk" ;;
+        *gentoo*)
+            PKG_MGR="emerge" ;;
+        *)
+            die "Unsupported distribution: ${DISTRO_ID} (${DISTRO_LIKE})." ;;
+    esac
+    log "Detected distribution: ${DISTRO_ID} (package manager: ${PKG_MGR})"
+}
+
+install_deps() {
+    log "Installing dependencies..."
+    case "${PKG_MGR}" in
+        apt)
+            apt-get update -y
+            DEBIAN_FRONTEND=noninteractive apt-get install -y curl tar ca-certificates
+            ;;
+        dnf)
+            dnf install -y curl tar ca-certificates
+            ;;
+        yum)
+            yum install -y curl tar ca-certificates
+            ;;
+        pacman)
+            pacman -Sy --noconfirm curl tar ca-certificates
+            ;;
+        zypper)
+            zypper --non-interactive install curl tar ca-certificates
+            ;;
+        apk)
+            apk add --no-cache curl tar ca-certificates
+            ;;
+        emerge)
+            emerge -q net-misc/curl app-arch/tar
+            ;;
+        *)
+            die "Unknown package manager: ${PKG_MGR}" ;;
+    esac
+}
+
+detect_arch() {
+    local machine
+    machine="$(uname -m)"
+    case "${machine}" in
+        x86_64|amd64) ARCH="x86_64" ;;
+        i386|i486|i586|i686) ARCH="i686" ;;
+        aarch64|arm64) ARCH="aarch64" ;;
+        armv7l|armv7) ARCH="armv7l" ;;
+        armv6l|armv6) ARCH="armv6" ;;
+        mips) ARCH="mips" ;;
+        mipsel) ARCH="mipsel" ;;
+        powerpc|ppc) ARCH="powerpc" ;;
+        *)
+            die "Unsupported CPU architecture: ${machine}" ;;
+    esac
+    log "Detected architecture: ${machine} -> ${ARCH}"
+}
+
+download_byedpi() {
+    local asset="byedpi-${BYEDPI_VERSION}-${ARCH}.tar.gz"
+    # version string in asset names uses 17.3 (no leading v) for this release
+    local ver_num="${BYEDPI_VERSION#v}"
+    asset="byedpi-${ver_num}-${ARCH}.tar.gz"
+    local url="https://github.com/${BYEDPI_REPO}/releases/download/v${ver_num}/${asset}"
+    local tmpdir
+    tmpdir="$(mktemp -d)"
+    log "Downloading ByeDPI ${BYEDPI_VERSION} for ${ARCH}..."
+    log "URL: ${url}"
+    if ! curl -fL --progress-bar -o "${tmpdir}/${asset}" "${url}"; then
+        die "Download failed. Check your internet connection or architecture support."
+    fi
+    log "Extracting..."
+    tar -xzf "${tmpdir}/${asset}" -C "${tmpdir}"
+    local bin
+    bin="$(find "${tmpdir}" -type f -name 'byedpi' | head -n1)"
+    if [ -z "${bin}" ]; then
+        die "byedpi binary not found in archive."
+    fi
+    mkdir -p "${INSTALL_DIR}"
+    install -m 0755 "${bin}" "${INSTALL_DIR}/byedpi"
+    # keep a copy of the blacklist for reference
+    if [ -f "$(dirname "$0")/../b.txt" ]; then
+        cp "$(dirname "$0")/../b.txt" "${INSTALL_DIR}/b.txt"
+    fi
+    rm -rf "${tmpdir}"
+    log "Installed binary to ${INSTALL_DIR}/byedpi"
+}
+
+write_config() {
+    cat > "${CONFIG_FILE}" <<'EOF'
+# AnonymousService (Linux) configuration
+# Arguments passed to byedpi. Edit and restart the service.
+# Default: local SOCKS5 proxy on 127.0.0.1:1080
+ANONYMOUS_ARGS="--ip 127.0.0.1 --port 1080"
+EOF
+    log "Wrote config: ${CONFIG_FILE}"
+}
+
+write_service() {
+    cat > "${SERVICE_FILE}" <<EOF
+[Unit]
+Description=AnonymousService (ByeDPI) DPI circumvention proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=${CONFIG_FILE}
+ExecStart=${INSTALL_DIR}/byedpi \$ANONYMOUS_ARGS
+Restart=on-failure
+RestartSec=5
+User=root
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable "${SERVICE_NAME}.service"
+    log "Created and enabled systemd service: ${SERVICE_NAME}"
+}
+
+start_service() {
+    systemctl restart "${SERVICE_NAME}.service" || systemctl start "${SERVICE_NAME}.service"
+    log "Service started. Status:"
+    systemctl --no-pager --full status "${SERVICE_NAME}.service" | head -n 12
+}
+
+main() {
+    require_root
+    detect_distro
+    install_deps
+    detect_arch
+    download_byedpi
+    write_config
+    write_service
+    start_service
+    log "Installation complete."
+    log "SOCKS5 proxy: 127.0.0.1:1080"
+    log "Edit ${CONFIG_FILE} then: systemctl restart ${SERVICE_NAME}"
+    log "Uninstall: sudo bash $(dirname "$0")/remove.sh"
+}
+
+main "$@"

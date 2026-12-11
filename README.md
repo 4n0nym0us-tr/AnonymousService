@@ -91,6 +91,26 @@ AnonymousService/
     └── WinDivert64.sys
 ```
 
+### Linux version
+AnonymousService also ships a **Linux** installer that auto-detects your distribution family and CPU architecture, then installs and enables a DPI circumvention service.
+
+- Backend: **ByeDPI** (cross-platform DPI bypass proxy).
+- On Linux it runs as a **local SOCKS5 proxy** (`127.0.0.1:1080`) by default. Point your browser/system proxy to it.
+- Auto-detects distro family (`apt`, `dnf`/`yum`, `pacman`, `zypper`, `apk`) and architecture (`x86_64`, `i686`, `aarch64`, `armv7l`, `armv6`, `mips`, `mipsel`, `powerpc`).
+- Requires `systemd` and root privileges.
+
+Install:
+```bash
+sudo bash linux/install.sh
+```
+Uninstall:
+```bash
+sudo bash linux/remove.sh
+```
+Configuration: edit `/opt/anonymousservice/anonymousservice.conf`, then `sudo systemctl restart anonymousservice`.
+
+> Note: Unlike the Windows build (which is transparent via WinDivert), the Linux build works as a SOCKS5 proxy. Set your applications to use `127.0.0.1:1080`.
+
 ### License
 No explicit license is provided. All rights reserved by the author/publisher unless stated otherwise. Contact `4n0nym0us-tr` for licensing questions.
 
@@ -176,6 +196,26 @@ AnonymousService/
     ├── WinDivert.dll
     └── WinDivert64.sys
 ```
+
+### Linux sürümü
+AnonymousService, dağıtım ailesini ve CPU mimarisini otomatik tespit eden bir **Linux** kurulum betiği de içerir.
+
+- Arka uç: **ByeDPI** (çapraz platform DPI aşma proxy'si).
+- Linux'ta varsayılan olarak **yerel SOCKS5 proxy** (`127.0.0.1:1080`) olarak çalışır. Tarayıcınızı/sistem proxy'nizi buna yönlendirin.
+- Dağıtım ailesini (`apt`, `dnf`/`yum`, `pacman`, `zypper`, `apk`) ve mimariyi (`x86_64`, `i686`, `aarch64`, `armv7l`, `armv6`, `mips`, `mipsel`, `powerpc`) otomatik algılar.
+- `systemd` ve yönetici (root) yetkisi gerektirir.
+
+Kurulum:
+```bash
+sudo bash linux/install.sh
+```
+Kaldırma:
+```bash
+sudo bash linux/remove.sh
+```
+Yapılandırma: `/opt/anonymousservice/anonymousservice.conf` dosyasını düzenleyin, ardından `sudo systemctl restart anonymousservice`.
+
+> Not: Windows sürümü (WinDivert ile) şeffaf (transparent) çalışırken, Linux sürümü SOCKS5 proxy olarak çalışır. Uygulamalarınızı `127.0.0.1:1080` kullanacak şekilde ayarlayın.
 
 ### Lisans
 Açık bir lisans belirtilmemiştir. Aksi belirtilmedikçe tüm haklar yazar/yayınlayıcıya aittir. Lisanslama soruları için `4n0nym0us-tr` ile iletişime geçin.
