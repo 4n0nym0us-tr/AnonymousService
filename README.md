@@ -145,23 +145,25 @@ It auto-detects the OS and architecture and delegates to the native installer. A
 
 ```
 AnonymousService/
-├── b.txt                  # domain blacklist
-├── install.cmd            # Windows one-click installer (run as admin)
-├── remove.cmd             # Windows one-click uninstaller (run as admin)
 ├── install.py             # cross-platform installer launcher
 ├── uninstall.py           # cross-platform uninstaller launcher
-├── linux/
-│   ├── install.sh         # Linux installer (auto-detect distro/arch)
-│   └── remove.sh          # Linux uninstaller
-├── x86/                   # 32-bit Windows binaries
-│   ├── anonymous.exe
-│   ├── WinDivert.dll
-│   ├── WinDivert32.sys
-│   └── WinDivert64.sys
-└── x86_64/               # 64-bit Windows binaries
-    ├── anonymous.exe
-    ├── WinDivert.dll
-    └── WinDivert64.sys
+├── windows/
+│   ├── b.txt              # domain blacklist
+│   ├── install.cmd        # Windows one-click installer (run as admin)
+│   ├── remove.cmd         # Windows one-click uninstaller (run as admin)
+│   ├── x86/               # 32-bit Windows binaries
+│   │   ├── anonymous.exe
+│   │   ├── WinDivert.dll
+│   │   ├── WinDivert32.sys
+│   │   └── WinDivert64.sys
+│   └── x86_64/           # 64-bit Windows binaries
+│       ├── anonymous.exe
+│       ├── WinDivert.dll
+│       └── WinDivert64.sys
+└── linux/
+    ├── b.txt              # domain blacklist
+    ├── install.sh         # Linux installer (auto-detect distro/arch)
+    └── remove.sh          # Linux uninstaller
 ```
 
 ---
@@ -287,23 +289,25 @@ python uninstall.py      # kaldırma
 
 ```
 AnonymousService/
-├── b.txt                  # alan adı kara listesi
-├── install.cmd            # Windows tek tıkla kurulum (yönetici olarak çalıştır)
-├── remove.cmd             # Windows tek tıkla kaldırma (yönetici olarak çalıştır)
 ├── install.py             # platformlar arası kurulum başlatıcısı
 ├── uninstall.py           # platformlar arası kaldırma başlatıcısı
-├── linux/
-│   ├── install.sh         # Linux kurulum (dağıtım/mimari otomatik algılama)
-│   └── remove.sh          # Linux kaldırma
-├── x86/                   # 32-bit Windows ikili dosyalar
-│   ├── anonymous.exe
-│   ├── WinDivert.dll
-│   ├── WinDivert32.sys
-│   └── WinDivert64.sys
-└── x86_64/               # 64-bit Windows ikili dosyalar
-    ├── anonymous.exe
-    ├── WinDivert.dll
-    └── WinDivert64.sys
+├── windows/
+│   ├── b.txt              # alan adı kara listesi
+│   ├── install.cmd        # Windows tek tıkla kurulum (yönetici olarak çalıştır)
+│   ├── remove.cmd         # Windows tek tıkla kaldırma (yönetici olarak çalıştır)
+│   ├── x86/               # 32-bit Windows ikili dosyalar
+│   │   ├── anonymous.exe
+│   │   ├── WinDivert.dll
+│   │   ├── WinDivert32.sys
+│   │   └── WinDivert64.sys
+│   └── x86_64/           # 64-bit Windows ikili dosyalar
+│       ├── anonymous.exe
+│       ├── WinDivert.dll
+│       └── WinDivert64.sys
+└── linux/
+    ├── b.txt              # alan adı kara listesi
+    ├── install.sh         # Linux kurulum (dağıtım/mimari otomatik algılama)
+    └── remove.sh          # Linux kaldırma
 ```
 
 ---

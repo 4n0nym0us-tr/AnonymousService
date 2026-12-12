@@ -125,8 +125,8 @@ download_byedpi() {
     mkdir -p "${INSTALL_DIR}"
     install -m 0755 "${bin}" "${INSTALL_DIR}/byedpi"
     # keep a copy of the blacklist for reference
-    if [ -f "$(dirname "$0")/../b.txt" ]; then
-        cp "$(dirname "$0")/../b.txt" "${INSTALL_DIR}/b.txt"
+    if [ -f "$(dirname "$0")/b.txt" ]; then
+        cp "$(dirname "$0")/b.txt" "${INSTALL_DIR}/b.txt"
     fi
     rm -rf "${tmpdir}"
     log "Installed binary to ${INSTALL_DIR}/byedpi"

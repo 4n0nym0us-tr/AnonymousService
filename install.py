@@ -39,7 +39,7 @@ def is_root_linux():
 
 
 def run_windows():
-    install_cmd = os.path.join(BASE_DIR, "install.cmd")
+    install_cmd = os.path.join(BASE_DIR, "windows", "install.cmd")
     if not os.path.exists(install_cmd):
         print(f"[{APP_NAME}] install.cmd not found in {BASE_DIR}")
         return 1
@@ -49,7 +49,7 @@ def run_windows():
         print(f"[{APP_NAME}] or run install.cmd directly as Administrator.")
         return 1
     print(f"[{APP_NAME}] Launching Windows installer...")
-    return subprocess.call([install_cmd], shell=True, cwd=BASE_DIR)
+    return subprocess.call([install_cmd], shell=True, cwd=os.path.join(BASE_DIR, "windows"))
 
 
 def run_linux():

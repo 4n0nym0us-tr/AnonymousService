@@ -32,7 +32,7 @@ def is_root_linux():
 
 
 def run_windows():
-    remove_cmd = os.path.join(BASE_DIR, "remove.cmd")
+    remove_cmd = os.path.join(BASE_DIR, "windows", "remove.cmd")
     if not os.path.exists(remove_cmd):
         print(f"[{APP_NAME}] remove.cmd not found in {BASE_DIR}")
         return 1
@@ -40,7 +40,7 @@ def run_windows():
         print(f"[{APP_NAME}] Administrator privileges required.")
         return 1
     print(f"[{APP_NAME}] Launching Windows uninstaller...")
-    return subprocess.call([remove_cmd], shell=True, cwd=BASE_DIR)
+    return subprocess.call([remove_cmd], shell=True, cwd=os.path.join(BASE_DIR, "windows"))
 
 
 def run_linux():
