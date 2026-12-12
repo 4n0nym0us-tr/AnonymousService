@@ -12,6 +12,8 @@ set -euo pipefail
 APP_NAME="AnonymousService"
 INSTALL_DIR="/opt/anonymousservice"
 BYEDPI_VERSION="0.17.3"
+# Asset filenames use the version without the leading zero (e.g. 17.3)
+BYEDPI_ASSET_VERSION="${BYEDPI_VERSION#0.}"
 BYEDPI_REPO="hufrea/byedpi"
 SERVICE_NAME="anonymousservice"
 CONFIG_FILE="${INSTALL_DIR}/anonymousservice.conf"
@@ -103,10 +105,8 @@ detect_arch() {
 }
 
 download_byedpi() {
-    local asset="byedpi-${BYEDPI_VERSION}-${ARCH}.tar.gz"
-    # version string in asset names uses 17.3 (no leading v) for this release
     local ver_num="${BYEDPI_VERSION#v}"
-    asset="byedpi-${ver_num}-${ARCH}.tar.gz"
+    local asset="byedpi-${BYEDPI_ASSET_VERSION}-${ARCH}.tar.gz"
     local url="https://github.com/${BYEDPI_REPO}/releases/download/v${ver_num}/${asset}"
     local tmpdir
     tmpdir="$(mktemp -d)"
@@ -118,7 +118,7 @@ download_byedpi() {
     log "Extracting..."
     tar -xzf "${tmpdir}/${asset}" -C "${tmpdir}"
     local bin
-    bin="$(find "${tmpdir}" -type f -name 'byedpi' | head -n1)"
+    bin="$(find "${tmpdir}" -type f ! -name '*.tar.gz' | head -n1)"
     if [ -z "${bin}" ]; then
         die "byedpi binary not found in archive."
     fi
@@ -135,11 +135,23 @@ download_byedpi() {
 write_config() {
     cat > "${CONFIG_FILE}" <<'EOF'
 # AnonymousService (Linux) configuration
-# Arguments passed to byedpi. Edit and restart the service.
-# Default: local SOCKS5 proxy on 127.0.0.1:1080
-ANONYMOUS_ARGS="--ip 127.0.0.1 --port 1080"
+# Arguments passed to ciadpi (ByeDPI). Edit and restart the service.
+# Default: local SOCKS5 proxy on 127.0.0.1:1080, applying DPI bypass
+# to the domains listed in b.txt (same blacklist idea as Windows build).
+ANONYMOUS_ARGS="--ip 127.0.0.1 --port 1080 --hosts /opt/anonymousservice/b.txt"
 EOF
     log "Wrote config: ${CONFIG_FILE}"
+}
+
+write_wrapper() {
+    cat > "${INSTALL_DIR}/start.sh" <<'EOF'
+#!/bin/sh
+# Load user configuration
+. /opt/anonymousservice/anonymousservice.conf
+exec /opt/anonymousservice/byedpi $ANONYMOUS_ARGS
+EOF
+    chmod 0755 "${INSTALL_DIR}/start.sh"
+    log "Wrote wrapper: ${INSTALL_DIR}/start.sh"
 }
 
 setup_dns() {
@@ -170,8 +182,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-EnvironmentFile=${CONFIG_FILE}
-ExecStart=${INSTALL_DIR}/byedpi \$ANONYMOUS_ARGS
+ExecStart=${INSTALL_DIR}/start.sh
 Restart=on-failure
 RestartSec=5
 User=root
@@ -197,6 +208,7 @@ main() {
     detect_arch
     download_byedpi
     write_config
+    write_wrapper
     setup_dns
     write_service
     start_service
