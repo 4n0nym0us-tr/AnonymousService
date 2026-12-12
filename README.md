@@ -91,6 +91,17 @@ AnonymousService/
     └── WinDivert64.sys
 ```
 
+### Installer launcher (Python)
+A cross-platform Python launcher is provided for convenience:
+
+```bash
+python install.py        # install
+python uninstall.py      # uninstall
+```
+
+It auto-detects the OS and architecture and delegates to the native installer
+(`install.cmd` / `linux/install.sh`). Administrator/root privileges are required.
+
 ### Linux version
 AnonymousService also ships a **Linux** installer that auto-detects your distribution family and CPU architecture, then installs and enables a DPI circumvention service.
 
@@ -197,6 +208,17 @@ AnonymousService/
     ├── WinDivert.dll
     └── WinDivert64.sys
 ```
+
+### Kurulum başlatıcısı (Python)
+Platformlar arası bir Python başlatıcısı sunulmuştur:
+
+```bash
+python install.py        # kurulum
+python uninstall.py      # kaldırma
+```
+
+İşletim sistemini ve mimariyi otomatik algılar ve uygun yerel kurulum betiğine
+(`install.cmd` / `linux/install.sh`) yönlendirir. Yönetici (root) yetkisi gerekir.
 
 ### Linux sürümü
 AnonymousService, dağıtım ailesini ve CPU mimarisini otomatik tespit eden bir **Linux** kurulum betiği de içerir.
