@@ -10,6 +10,11 @@ import shutil
 APP_NAME = "AnonymousService"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
+MIN_PYTHON = (3, 6)
+if sys.version_info < MIN_PYTHON:
+    print(f"[{APP_NAME}] Python {MIN_PYTHON[0]}.{MIN_PYTHON[1]}+ is required (found {sys.version.split()[0]}).")
+    sys.exit(1)
+
 
 def is_windows():
     return platform.system().lower() == "windows"

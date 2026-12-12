@@ -105,31 +105,39 @@ detect_arch() {
 }
 
 download_byedpi() {
-    local ver_num="${BYEDPI_VERSION#v}"
-    local asset="byedpi-${BYEDPI_ASSET_VERSION}-${ARCH}.tar.gz"
-    local url="https://github.com/${BYEDPI_REPO}/releases/download/v${ver_num}/${asset}"
-    local tmpdir
-    tmpdir="$(mktemp -d)"
-    log "Downloading ByeDPI ${BYEDPI_VERSION} for ${ARCH}..."
-    log "URL: ${url}"
-    if ! curl -fL --progress-bar -o "${tmpdir}/${asset}" "${url}"; then
-        die "Download failed. Check your internet connection or architecture support."
-    fi
-    log "Extracting..."
-    tar -xzf "${tmpdir}/${asset}" -C "${tmpdir}"
-    local bin
-    bin="$(find "${tmpdir}" -type f ! -name '*.tar.gz' | head -n1)"
-    if [ -z "${bin}" ]; then
-        die "byedpi binary not found in archive."
-    fi
+    local script_dir
+    script_dir="$(cd "$(dirname "$0")" && pwd)"
+    local bundled="${script_dir}/bin/${ARCH}/ciadpi"
     mkdir -p "${INSTALL_DIR}"
-    install -m 0755 "${bin}" "${INSTALL_DIR}/byedpi"
-    # keep a copy of the blacklist for reference
-    if [ -f "$(dirname "$0")/b.txt" ]; then
-        cp "$(dirname "$0")/b.txt" "${INSTALL_DIR}/b.txt"
+    if [ -f "${bundled}" ]; then
+        log "Using bundled ByeDPI binary for ${ARCH} (offline install)."
+        install -m 0755 "${bundled}" "${INSTALL_DIR}/byedpi"
+    else
+        local ver_num="${BYEDPI_VERSION#v}"
+        local asset="byedpi-${BYEDPI_ASSET_VERSION}-${ARCH}.tar.gz"
+        local url="https://github.com/${BYEDPI_REPO}/releases/download/v${ver_num}/${asset}"
+        local tmpdir
+        tmpdir="$(mktemp -d)"
+        log "No bundled binary found; downloading ByeDPI ${BYEDPI_VERSION} for ${ARCH}..."
+        log "URL: ${url}"
+        if ! curl -fL --progress-bar -o "${tmpdir}/${asset}" "${url}"; then
+            die "Download failed. Check your internet connection or architecture support."
+        fi
+        log "Extracting..."
+        tar -xzf "${tmpdir}/${asset}" -C "${tmpdir}"
+        local bin
+        bin="$(find "${tmpdir}" -type f ! -name '*.tar.gz' | head -n1)"
+        if [ -z "${bin}" ]; then
+            die "byedpi binary not found in archive."
+        fi
+        install -m 0755 "${bin}" "${INSTALL_DIR}/byedpi"
+        rm -rf "${tmpdir}"
+        log "Installed binary to ${INSTALL_DIR}/byedpi"
     fi
-    rm -rf "${tmpdir}"
-    log "Installed binary to ${INSTALL_DIR}/byedpi"
+    # keep a copy of the blacklist for reference
+    if [ -f "${script_dir}/b.txt" ]; then
+        cp "${script_dir}/b.txt" "${INSTALL_DIR}/b.txt"
+    fi
 }
 
 write_config() {

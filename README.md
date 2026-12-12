@@ -115,6 +115,9 @@ python uninstall.py
 ```
 Restores the original `/etc/resolv.conf`.
 
+### Offline installation
+Bundled ByeDPI binaries for all supported architectures are shipped under `linux/bin/<arch>/ciadpi`. The installer uses the bundled binary when available (no network required) and only downloads when it is missing.
+
 ### Usage
 Linux build runs as a **local SOCKS5 proxy** on `127.0.0.1:1080`. Point your browser/system proxy to it. DPI bypass is applied to the domains listed in `b.txt` (via `--hosts`).
 
@@ -136,6 +139,8 @@ A cross-platform Python launcher is provided for convenience:
 python install.py        # install
 python uninstall.py      # uninstall
 ```
+
+**Requirement:** Python 3.6+ (standard library only; see `requirements.txt` and `.python-version`).
 
 It auto-detects the OS and architecture and delegates to the native installer. Administrator/root privileges are required.
 
@@ -160,10 +165,21 @@ AnonymousService/
 │       ├── anonymous.exe
 │       ├── WinDivert.dll
 │       └── WinDivert64.sys
+├── requirements.txt       # Python dependency note (stdlib only)
+├── .python-version        # recommended Python version
 └── linux/
     ├── b.txt              # domain blacklist
     ├── install.sh         # Linux installer (auto-detect distro/arch)
-    └── remove.sh          # Linux uninstaller
+    ├── remove.sh          # Linux uninstaller
+    └── bin/               # bundled ByeDPI binaries (offline)
+        ├── x86_64/ciadpi
+        ├── i686/ciadpi
+        ├── aarch64/ciadpi
+        ├── armv7l/ciadpi
+        ├── armv6/ciadpi
+        ├── mips/ciadpi
+        ├── mipsel/ciadpi
+        └── powerpc/ciadpi
 ```
 
 ---
@@ -259,6 +275,9 @@ python uninstall.py
 ```
 Orijinal `/etc/resolv.conf` geri yüklenir.
 
+### Çevrimdışı kurulum
+Desteklenen tüm mimariler için paketlenmiş ByeDPI ikili dosyaları `linux/bin/<mimari>/ciadpi` altında sunulur. Kurulum betiği mevcutsa paketlenmiş ikiliyi kullanır (ağ gerekmez), yoksa indirir.
+
 ### Kullanım
 Linux sürümü `127.0.0.1:1080` üzerinde **yerel SOCKS5 proxy** olarak çalışır. Tarayıcınızı/sistem proxy'nizi buna yönlendirin. DPI aşma, `b.txt` içinde listelenen alan adlarına uygulanır (`--hosts`).
 
@@ -280,6 +299,8 @@ Platformlar arası bir Python başlatıcısı sunulmuştur:
 python install.py        # kurulum
 python uninstall.py      # kaldırma
 ```
+
+**Gereksinim:** Python 3.6+ (yalnızca standart kütüphane; bkz. `requirements.txt` ve `.python-version`).
 
 İşletim sistemini ve mimariyi otomatik algılar ve uygun yerel kurulum betiğine yönlendirir. Yönetici (root) yetkisi gerekir.
 
@@ -304,10 +325,21 @@ AnonymousService/
 │       ├── anonymous.exe
 │       ├── WinDivert.dll
 │       └── WinDivert64.sys
+├── requirements.txt       # Python bağımlılık notu (yalnızca stdlib)
+├── .python-version        # önerilen Python sürümü
 └── linux/
     ├── b.txt              # alan adı kara listesi
     ├── install.sh         # Linux kurulum (dağıtım/mimari otomatik algılama)
-    └── remove.sh          # Linux kaldırma
+    ├── remove.sh          # Linux kaldırma
+    └── bin/               # paketlenmiş ByeDPI ikili dosyaları (çevrimdışı)
+        ├── x86_64/ciadpi
+        ├── i686/ciadpi
+        ├── aarch64/ciadpi
+        ├── armv7l/ciadpi
+        ├── armv6/ciadpi
+        ├── mips/ciadpi
+        ├── mipsel/ciadpi
+        └── powerpc/ciadpi
 ```
 
 ---
