@@ -1,97 +1,135 @@
-# AnonymousService
+# 🛡️ AnonymousService
 
-**Author / Publisher:** Anonymous — `4n0nym0us-tr`
+[![Published by](https://img.shields.io/badge/Published%20by-Anonymous%20(4n0nym0us--tr)-blue)](https://github.com/4n0nym0us-tr)
+[![Windows](https://img.shields.io/badge/Windows-7%2F8%2F10%2F11-0078D6?logo=windows)](#-windows)
+[![Linux](https://img.shields.io/badge/Linux-apt%20%7C%20dnf%20%7C%20pacman%20%7C%20zypper%20%7C%20apk-FCC624?logo=linux)](#-linux)
+[![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python)](#-installer-launcher-python)
+[![Mirror](https://img.shields.io/badge/Mirror-git.anonsec.tr-orange)](https://git.anonsec.tr/anonsec/anonymousservice)
 
-AnonymousService is a Windows service utility built on top of **WinDivert**. It performs **passive Deep Packet Inspection (DPI) blocking** and **active DPI circumvention**, allowing access to resources that are restricted by network-level DPI filters. It runs as an auto-starting Windows service and is configured through simple batch scripts.
-
-> ⚠️ **Disclaimer:** This software is provided for educational and research purposes. Network circumvention may be restricted or illegal in some jurisdictions. The author/publisher (`Anonymous — 4n0nym0us-tr`) is not responsible for any misuse or legal consequences. Use responsibly and in compliance with your local laws.
+> **Passive Deep Packet Inspection (DPI) blocker & active DPI circumvention utility**
+>
+> **Author / Publisher:** Anonymous — `4n0nym0us-tr`
 
 ---
 
-## 🇬🇧 English
+## 📑 Table of Contents
 
-### What is it?
-AnonymousService installs a Windows service (`AnonymousService`) that uses the WinDivert kernel driver to inspect and modify network packets. It combines:
-- **Passive DPI blocking** — drops/ignores DPI probe packets.
-- **Active DPI circumvention** — fragments and modifies outbound packets so that DPI middleboxes cannot reassemble/match the blocked signatures.
+- [🇬🇧 English](#-english)
+  - [What is it?](#what-is-it)
+  - [Key features](#key-features)
+  - [Windows](#-windows)
+  - [Linux](#-linux)
+  - [Installer launcher (Python)](#-installer-launcher-python)
+  - [Project layout](#project-layout)
+  - [Disclaimer](#disclaimer)
+  - [License](#license)
+- [🇹🇷 Türkçe](#-türkçe)
+  - [Nedir?](#nedir)
+  - [Temel özellikler](#temel-özellikler)
+  - [Windows](#-windows-1)
+  - [Linux](#-linux-1)
+  - [Kurulum başlatıcısı (Python)](#-kurulum-başlatıcısı-python)
+  - [Proje yapısı](#proje-yapısı)
+  - [Sorumluluk reddi](#sorumluluk-reddi)
+  - [Lisans](#lisans)
+- [🔗 Links](#-links)
 
-By default it tunnels DNS through a special DNS resolver and applies a domain blacklist.
+---
 
-### Key features
-- Auto-detects CPU architecture (`x86` / `x86_64`) and selects the right binaries.
-- Installs itself as a Windows service that starts automatically.
-- Uses **Yandex DNS** over a non-standard port:
-  - IPv4: `77.88.8.8:1253`
-  - IPv6: `2a02:6b8::feed:0ff:1253`
-- Ships with a ready-to-use **blacklist** (`b.txt`) of domains (Discord family by default).
-- One-click install (`install.cmd`) and uninstall (`remove.cmd`).
-- No manual driver setup — WinDivert files are bundled.
+# 🇬🇧 English
 
-### Default blacklist (`b.txt`)
-The default blacklist targets Discord-related domains, e.g.:
-```
-discord.com
-discordapp.com
-discord.media
-discord.gg
-...
-*.discord.com
-*.discordapp.com
-...
-```
-You can edit `b.txt` to add/remove domains.
+## What is it?
+
+**AnonymousService** is a DPI circumvention utility that combines **passive DPI blocking** (dropping/ignoring DPI probe packets) with **active DPI circumvention** (fragmenting and modifying outbound packets so middleboxes cannot reassemble or match blocked signatures).
+
+- **Windows build:** a transparent service built on the **WinDivert** kernel driver.
+- **Linux build:** a **ByeDPI**-based local SOCKS5 proxy with automatic distro/arch detection.
+
+## Key features
+
+- 🖥️ **Windows:** auto-detects `x86` / `x86_64`, installs an auto-starting service, ships a ready-to-use domain blacklist.
+- 🐧 **Linux:** auto-detects distro family (`apt`, `dnf`/`yum`, `pacman`, `zypper`, `apk`) and architecture (`x86_64`, `i686`, `aarch64`, `armv7l`, `armv6`, `mips`, `mipsel`, `powerpc`).
+- 🌐 **Yandex DNS** resolver family (`77.88.8.8` / `2a02:6b8::feed:0ff`) on both platforms.
+- 📋 Domain blacklist (`b.txt`) — Discord family by default.
+- 🐍 Cross-platform **Python installer launcher**.
+- ⚡ One-click install / uninstall on both platforms.
+
+---
+
+## 🪟 Windows
 
 ### Requirements
 - Windows 7 / 8 / 10 / 11 (x86 or x64).
-- Administrator privileges (required to install the service and load the driver).
-- No additional runtime dependencies.
+- Administrator privileges.
 
 ### Installation
 1. Extract the release archive to a folder (e.g. `C:\AnonymousService`).
-2. Right-click `install.cmd` → **Run as administrator**.
-3. The script will:
-   - Stop and remove any previous `AnonymousService` instance.
-   - Detect your architecture.
-   - Create the service with the bundled `anonymous.exe`, pointing at the blacklist and the configured DNS.
-   - Start the service automatically.
+2. Right-click `install.cmd` → **Run as administrator** (or `python install.py`).
 
-   Equivalent command (auto-generated by the script):
-   ```
-   sc create "AnonymousService" binPath= "\"<path>\anonymous.exe\" -5 --dns-addr 77.88.8.8 --dns-port 1253 --dnsv6-addr 2a02:6b8::feed:0ff --dnsv6-port 1253 --blacklist \"<path>\b.txt\"" start= "auto"
-   ```
+The script will stop/remove any previous instance, detect your architecture, create the `AnonymousService` Windows service (auto-start), and start it.
+
+Equivalent command (auto-generated):
+```cmd
+sc create "AnonymousService" binPath= "\"<path>\anonymous.exe\" -5 --dns-addr 77.88.8.8 --dns-port 1253 --dnsv6-addr 2a02:6b8::feed:0ff --dnsv6-port 1253 --blacklist \"<path>\b.txt\"" start= "auto"
+```
 
 ### Uninstallation
-Run `remove.cmd` as administrator. It stops and deletes the `AnonymousService` service.
+Run `remove.cmd` as administrator (or `python uninstall.py`).
 
 ### Configuration
 - **DNS resolver:** edit `--dns-addr`, `--dns-port`, `--dnsv6-addr`, `--dnsv6-port` in `install.cmd`.
 - **Blacklist:** edit `b.txt` (one domain per line; wildcards supported).
-- **Mode:** the `-5` flag selects the circumvention strategy; change only if you know what you are doing.
+- **Mode:** the `-5` flag selects the circumvention strategy.
+
+### Default blacklist (`b.txt`)
+Targets Discord-related domains (`discord.com`, `discordapp.com`, `discord.media`, `discord.gg`, … and their wildcards).
 
 ### Troubleshooting
-- **Service fails to start:** make sure you ran `install.cmd` as Administrator.
-- **SmartScreen / driver warning:** WinDivert installs a kernel driver; allow it if prompted.
-- **No effect:** check that the service is running (`sc query AnonymousService`) and that your network adapter is active.
-- **Reinstall:** run `install.cmd` again; it cleanly removes the previous instance first.
+- **Service fails to start:** run `install.cmd` as Administrator.
+- **SmartScreen / driver warning:** WinDivert installs a kernel driver — allow it if prompted.
+- **No effect:** check `sc query AnonymousService` and that your adapter is active.
+- **Reinstall:** re-run `install.cmd`; it cleanly removes the previous instance first.
 
-### Project layout
-```
-AnonymousService/
-├── b.txt                 # domain blacklist
-├── install.cmd           # one-click installer (run as admin)
-├── remove.cmd            # one-click uninstaller (run as admin)
-├── x86/                  # 32-bit binaries
-│   ├── anonymous.exe
-│   ├── WinDivert.dll
-│   ├── WinDivert32.sys
-│   └── WinDivert64.sys
-└── x86_64/              # 64-bit binaries
-    ├── anonymous.exe
-    ├── WinDivert.dll
-    └── WinDivert64.sys
+---
+
+## 🐧 Linux
+
+### Requirements
+- A supported distro: Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE, Alpine (and derivatives).
+- `systemd` + root privileges.
+
+### Installation
+```bash
+sudo bash linux/install.sh
+# or
+python install.py
 ```
 
-### Installer launcher (Python)
+The installer auto-detects distro family and architecture, installs dependencies (`curl`, `tar`, `ca-certificates`), downloads the matching **ByeDPI** binary, installs it to `/opt/anonymousservice`, configures **Yandex DNS** (`77.88.8.8` / `2a02:6b8::feed:0ff`) in `/etc/resolv.conf` (original backed up), and enables a systemd service.
+
+### Uninstallation
+```bash
+sudo bash linux/remove.sh
+# or
+python uninstall.py
+```
+Restores the original `/etc/resolv.conf`.
+
+### Usage
+Linux build runs as a **local SOCKS5 proxy** on `127.0.0.1:1080`. Point your browser/system proxy to it. DPI bypass is applied to the domains listed in `b.txt` (via `--hosts`).
+
+### Configuration
+Edit `/opt/anonymousservice/anonymousservice.conf`, then:
+```bash
+sudo systemctl restart anonymousservice
+```
+
+> ⚠️ Unlike the Windows build (transparent via WinDivert), the Linux build works as a SOCKS5 proxy.
+
+---
+
+## 🐍 Installer launcher (Python)
+
 A cross-platform Python launcher is provided for convenience:
 
 ```bash
@@ -99,117 +137,141 @@ python install.py        # install
 python uninstall.py      # uninstall
 ```
 
-It auto-detects the OS and architecture and delegates to the native installer
-(`install.cmd` / `linux/install.sh`). Administrator/root privileges are required.
-
-### Linux version
-AnonymousService also ships a **Linux** installer that auto-detects your distribution family and CPU architecture, then installs and enables a DPI circumvention service.
-
-- Backend: **ByeDPI** (cross-platform DPI bypass proxy).
-- On Linux it runs as a **local SOCKS5 proxy** (`127.0.0.1:1080`) by default. Point your browser/system proxy to it.
-- During install, system DNS is switched to **Yandex DNS** (`77.88.8.8` / `2a02:6b8::feed:0ff`), matching the Windows build's resolver family. The original `/etc/resolv.conf` is backed up and restored on uninstall.
-- Auto-detects distro family (`apt`, `dnf`/`yum`, `pacman`, `zypper`, `apk`) and architecture (`x86_64`, `i686`, `aarch64`, `armv7l`, `armv6`, `mips`, `mipsel`, `powerpc`).
-- Requires `systemd` and root privileges.
-
-Install:
-```bash
-sudo bash linux/install.sh
-```
-Uninstall:
-```bash
-sudo bash linux/remove.sh
-```
-Configuration: edit `/opt/anonymousservice/anonymousservice.conf`, then `sudo systemctl restart anonymousservice`.
-
-> Note: Unlike the Windows build (which is transparent via WinDivert), the Linux build works as a SOCKS5 proxy. Set your applications to use `127.0.0.1:1080`.
-
-### License
-No explicit license is provided. All rights reserved by the author/publisher unless stated otherwise. Contact `4n0nym0us-tr` for licensing questions.
+It auto-detects the OS and architecture and delegates to the native installer. Administrator/root privileges are required.
 
 ---
 
-## 🇹🇷 Türkçe
+## 📁 Project layout
 
-### Nedir?
-AnonymousService, **WinDivert** çekirdek sürücüsü üzerine kurulu bir Windows servis aracıdır. Ağ seviyesindeki DPI (Deep Packet Inspection) filtreleriyle kısıtlanan kaynaklara erişim sağlamak için **pasif DPI engelleme** ve **aktif DPI aşma** işlemleri yapar. Otomatik başlayan bir Windows servisi olarak çalışır ve basit batch betikleriyle yapılandırılır.
-
-> ⚠️ **Sorumluluk Reddi:** Bu yazılım eğitim ve araştırma amaçlı sunulmuştur. Ağ aşma işlemleri bazı yargı bölgelerinde kısıtlanabilir veya yasak olabilir. Yazar/yayınlayıcı (`Anonymous — 4n0nym0us-tr`) kötüye kullanım veya yasal sonuçlardan sorumlu tutulamaz. Sorumlu ve yerel yasalara uygun kullanın.
-
-### Temel özellikler
-- CPU mimarisini (`x86` / `x86_64`) otomatik algılar ve doğru ikili dosyaları seçer.
-- Otomatik başlayan bir Windows servisi olarak kurulur.
-- Standart dışı bir port üzerinden **Yandex DNS** kullanır:
-  - IPv4: `77.88.8.8:1253`
-  - IPv6: `2a02:6b8::feed:0ff:1253`
-- Hazır bir **kara liste** (`b.txt`) ile birlikte gelir (varsayılan olarak Discord alan adları).
-- Tek tıkla kurulum (`install.cmd`) ve kaldırma (`remove.cmd`).
-- Manuel sürücü kurulumu gerekmez — WinDivert dosyaları pakete dahildir.
-
-### Varsayılan kara liste (`b.txt`)
-Varsayılan kara liste Discord ile ilgili alan adlarını hedefler:
-```
-discord.com
-discordapp.com
-discord.media
-discord.gg
-...
-*.discord.com
-*.discordapp.com
-...
-```
-`b.txt` dosyasını düzenleyerek alan adı ekleyebilir veya çıkarabilirsiniz.
-
-### Gereksinimler
-- Windows 7 / 8 / 10 / 11 (x86 veya x64).
-- Yönetici yetkileri (servis kurmak ve sürücüyü yüklemek için zorunlu).
-- Ek çalışma zamanı bağımlılığı yok.
-
-### Kurulum
-1. Yayın arşivini bir klasöre çıkarın (örn. `C:\AnonymousService`).
-2. `install.cmd` dosyasına sağ tıklayın → **Yönetici olarak çalıştır**.
-3. Betik şunları yapar:
-   - Önceki `AnonymousService` örneğini durdurur ve siler.
-   - Mimarinizi algılar.
-   - Kara listeyi ve yapılandırılmış DNS'i işaret eden paketlenmiş `anonymous.exe` ile servisi oluşturur.
-   - Servisi otomatik olarak başlatır.
-
-   Betiğin ürettiği eşdeğer komut:
-   ```
-   sc create "AnonymousService" binPath= "\"<yol>\anonymous.exe\" -5 --dns-addr 77.88.8.8 --dns-port 1253 --dnsv6-addr 2a02:6b8::feed:0ff --dnsv6-port 1253 --blacklist \"<yol>\b.txt\"" start= "auto"
-   ```
-
-### Kaldırma
-`remove.cmd` dosyasını yönetici olarak çalıştırın. `AnonymousService` servisini durdurur ve siler.
-
-### Yapılandırma
-- **DNS çözümleyici:** `install.cmd` içindeki `--dns-addr`, `--dns-port`, `--dnsv6-addr`, `--dnsv6-port` değerlerini düzenleyin.
-- **Kara liste:** `b.txt` dosyasını düzenleyin (her satırda bir alan adı; joker karakterler desteklenir).
-- **Mod:** `-5` bayrağı aşma stratejisini seçer; ne yaptığınızı bilmiyorsanız değiştirmeyin.
-
-### Sorun giderme
-- **Servis başlamıyor:** `install.cmd`'yi Yönetici olarak çalıştırdığınızdan emin olun.
-- **SmartScreen / sürücü uyarısı:** WinDivert çekirdek sürücüsü yükler; istenirse izin verin.
-- **Etki yok:** Servisin çalıştığını (`sc query AnonymousService`) ve ağ adaptörünüzün aktif olduğunu kontrol edin.
-- **Yeniden kurulum:** `install.cmd`'yi tekrar çalıştırın; önceki örneği temizce kaldırır.
-
-### Proje yapısı
 ```
 AnonymousService/
-├── b.txt                 # alan adı kara listesi
-├── install.cmd           # tek tıkla kurulum (yönetici olarak çalıştır)
-├── remove.cmd            # tek tıkla kaldırma (yönetici olarak çalıştır)
-├── x86/                  # 32-bit ikili dosyalar
+├── b.txt                  # domain blacklist
+├── install.cmd            # Windows one-click installer (run as admin)
+├── remove.cmd             # Windows one-click uninstaller (run as admin)
+├── install.py             # cross-platform installer launcher
+├── uninstall.py           # cross-platform uninstaller launcher
+├── linux/
+│   ├── install.sh         # Linux installer (auto-detect distro/arch)
+│   └── remove.sh          # Linux uninstaller
+├── x86/                   # 32-bit Windows binaries
 │   ├── anonymous.exe
 │   ├── WinDivert.dll
 │   ├── WinDivert32.sys
 │   └── WinDivert64.sys
-└── x86_64/              # 64-bit ikili dosyalar
+└── x86_64/               # 64-bit Windows binaries
     ├── anonymous.exe
     ├── WinDivert.dll
     └── WinDivert64.sys
 ```
 
-### Kurulum başlatıcısı (Python)
+---
+
+## ⚠️ Disclaimer
+
+This software is provided for **educational and research purposes**. Network circumvention may be restricted or illegal in some jurisdictions. The author/publisher (`Anonymous — 4n0nym0us-tr`) is not responsible for any misuse or legal consequences. Use responsibly and in compliance with your local laws.
+
+---
+
+## 📄 License
+
+No explicit license is provided. All rights reserved by the author/publisher unless stated otherwise. Contact `4n0nym0us-tr` for licensing questions.
+
+---
+
+# 🇹🇷 Türkçe
+
+## Nedir?
+
+**AnonymousService**, **pasif DPI engelleme** (DPI prob paketlerini düşürme/yoksayma) ile **aktif DPI aşma** (paketleri parçalama ve değiştirme) işlemlerini birleştiren bir DPI aşma aracıdır.
+
+- **Windows sürümü:** **WinDivert** çekirdek sürücüsü üzerine kurulu şeffaf (transparent) servis.
+- **Linux sürümü:** otomatik dağıtım/mimari tespitli **ByeDPI** tabanlı yerel SOCKS5 proxy.
+
+## Temel özellikler
+
+- 🖥️ **Windows:** `x86` / `x86_64` otomatik algılama, otomatik başlayan servis, hazır alan adı kara listesi.
+- 🐧 **Linux:** dağıtım ailesi (`apt`, `dnf`/`yum`, `pacman`, `zypper`, `apk`) ve mimari (`x86_64`, `i686`, `aarch64`, `armv7l`, `armv6`, `mips`, `mipsel`, `powerpc`) otomatik algılama.
+- 🌐 Her iki platformda **Yandex DNS** çözümleyici ailesi (`77.88.8.8` / `2a02:6b8::feed:0ff`).
+- 📋 Alan adı kara listesi (`b.txt`) — varsayılan olarak Discord ailesi.
+- 🐍 Platformlar arası **Python kurulum başlatıcısı**.
+- ⚡ Her iki platformda tek tıkla kurulum / kaldırma.
+
+---
+
+## 🪟 Windows
+
+### Gereksinimler
+- Windows 7 / 8 / 10 / 11 (x86 veya x64).
+- Yönetici yetkileri.
+
+### Kurulum
+1. Yayın arşivini bir klasöre çıkarın (örn. `C:\AnonymousService`).
+2. `install.cmd` dosyasına sağ tıklayın → **Yönetici olarak çalıştır** (veya `python install.py`).
+
+Betik önceki örneği durdurur/siler, mimariyi algılar, `AnonymousService` Windows servisini (otomatik başlangıç) oluşturur ve başlatır.
+
+Betikin ürettiği eşdeğer komut:
+```cmd
+sc create "AnonymousService" binPath= "\"<yol>\anonymous.exe\" -5 --dns-addr 77.88.8.8 --dns-port 1253 --dnsv6-addr 2a02:6b8::feed:0ff --dnsv6-port 1253 --blacklist \"<yol>\b.txt\"" start= "auto"
+```
+
+### Kaldırma
+`remove.cmd` dosyasını yönetici olarak çalıştırın (veya `python uninstall.py`).
+
+### Yapılandırma
+- **DNS çözümleyici:** `install.cmd` içindeki `--dns-addr`, `--dns-port`, `--dnsv6-addr`, `--dnsv6-port` değerlerini düzenleyin.
+- **Kara liste:** `b.txt` dosyasını düzenleyin (her satırda bir alan adı; joker karakterler desteklenir).
+- **Mod:** `-5` bayrağı aşma stratejisini seçer.
+
+### Varsayılan kara liste (`b.txt`)
+Discord ile ilgili alan adlarını hedefler (`discord.com`, `discordapp.com`, `discord.media`, `discord.gg`, … ve jokerleri).
+
+### Sorun giderme
+- **Servis başlamıyor:** `install.cmd`'yi Yönetici olarak çalıştırın.
+- **SmartScreen / sürücü uyarısı:** WinDivert çekirdek sürücüsü yükler; istenirse izin verin.
+- **Etki yok:** `sc query AnonymousService` ve ağ adaptörünüzü kontrol edin.
+- **Yeniden kurulum:** `install.cmd`'yi tekrar çalıştırın; önceki örneği temizce kaldırır.
+
+---
+
+## 🐧 Linux
+
+### Gereksinimler
+- Desteklenen dağıtım: Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE, Alpine (ve türevleri).
+- `systemd` + yönetici (root) yetkisi.
+
+### Kurulum
+```bash
+sudo bash linux/install.sh
+# veya
+python install.py
+```
+
+Kurulum betiği dağıtım ailesini ve mimariyi otomatik algılar, bağımlılıkları (`curl`, `tar`, `ca-certificates`) kurar, uygun **ByeDPI** ikili dosyasını indirir, `/opt/anonymousservice` altına kurar, `/etc/resolv.conf`'u **Yandex DNS**'e (`77.88.8.8` / `2a02:6b8::feed:0ff`) geçirir (orijinal yedeklenir) ve bir systemd servisi etkinleştirir.
+
+### Kaldırma
+```bash
+sudo bash linux/remove.sh
+# veya
+python uninstall.py
+```
+Orijinal `/etc/resolv.conf` geri yüklenir.
+
+### Kullanım
+Linux sürümü `127.0.0.1:1080` üzerinde **yerel SOCKS5 proxy** olarak çalışır. Tarayıcınızı/sistem proxy'nizi buna yönlendirin. DPI aşma, `b.txt` içinde listelenen alan adlarına uygulanır (`--hosts`).
+
+### Yapılandırma
+`/opt/anonymousservice/anonymousservice.conf` dosyasını düzenleyin, ardından:
+```bash
+sudo systemctl restart anonymousservice
+```
+
+> ⚠️ Windows sürümü (WinDivert ile) şeffaf çalışırken, Linux sürümü SOCKS5 proxy olarak çalışır.
+
+---
+
+## 🐍 Kurulum başlatıcısı (Python)
+
 Platformlar arası bir Python başlatıcısı sunulmuştur:
 
 ```bash
@@ -217,38 +279,50 @@ python install.py        # kurulum
 python uninstall.py      # kaldırma
 ```
 
-İşletim sistemini ve mimariyi otomatik algılar ve uygun yerel kurulum betiğine
-(`install.cmd` / `linux/install.sh`) yönlendirir. Yönetici (root) yetkisi gerekir.
+İşletim sistemini ve mimariyi otomatik algılar ve uygun yerel kurulum betiğine yönlendirir. Yönetici (root) yetkisi gerekir.
 
-### Linux sürümü
-AnonymousService, dağıtım ailesini ve CPU mimarisini otomatik tespit eden bir **Linux** kurulum betiği de içerir.
+---
 
-- Arka uç: **ByeDPI** (çapraz platform DPI aşma proxy'si).
-- Linux'ta varsayılan olarak **yerel SOCKS5 proxy** (`127.0.0.1:1080`) olarak çalışır. Tarayıcınızı/sistem proxy'nizi buna yönlendirin.
-- Kurulum sırasında sistem DNS'i Windows sürümüyle aynı aileden **Yandex DNS**'e (`77.88.8.8` / `2a02:6b8::feed:0ff`) geçirilir. Orijinal `/etc/resolv.conf` yedeklenir ve kaldırma sırasında geri yüklenir.
-- Dağıtım ailesini (`apt`, `dnf`/`yum`, `pacman`, `zypper`, `apk`) ve mimariyi (`x86_64`, `i686`, `aarch64`, `armv7l`, `armv6`, `mips`, `mipsel`, `powerpc`) otomatik algılar.
-- `systemd` ve yönetici (root) yetkisi gerektirir.
+## 📁 Proje yapısı
 
-Kurulum:
-```bash
-sudo bash linux/install.sh
 ```
-Kaldırma:
-```bash
-sudo bash linux/remove.sh
+AnonymousService/
+├── b.txt                  # alan adı kara listesi
+├── install.cmd            # Windows tek tıkla kurulum (yönetici olarak çalıştır)
+├── remove.cmd             # Windows tek tıkla kaldırma (yönetici olarak çalıştır)
+├── install.py             # platformlar arası kurulum başlatıcısı
+├── uninstall.py           # platformlar arası kaldırma başlatıcısı
+├── linux/
+│   ├── install.sh         # Linux kurulum (dağıtım/mimari otomatik algılama)
+│   └── remove.sh          # Linux kaldırma
+├── x86/                   # 32-bit Windows ikili dosyalar
+│   ├── anonymous.exe
+│   ├── WinDivert.dll
+│   ├── WinDivert32.sys
+│   └── WinDivert64.sys
+└── x86_64/               # 64-bit Windows ikili dosyalar
+    ├── anonymous.exe
+    ├── WinDivert.dll
+    └── WinDivert64.sys
 ```
-Yapılandırma: `/opt/anonymousservice/anonymousservice.conf` dosyasını düzenleyin, ardından `sudo systemctl restart anonymousservice`.
 
-> Not: Windows sürümü (WinDivert ile) şeffaf (transparent) çalışırken, Linux sürümü SOCKS5 proxy olarak çalışır. Uygulamalarınızı `127.0.0.1:1080` kullanacak şekilde ayarlayın.
+---
 
-### Lisans
+## ⚠️ Sorumluluk reddi
+
+Bu yazılım **eğitim ve araştırma amaçlı** sunulmuştur. Ağ aşma işlemleri bazı yargı bölgelerinde kısıtlanabilir veya yasak olabilir. Yazar/yayınlayıcı (`Anonymous — 4n0nym0us-tr`) kötüye kullanım veya yasal sonuçlardan sorumlu tutulamaz. Sorumlu ve yerel yasalara uygun kullanın.
+
+---
+
+## 📄 Lisans
+
 Açık bir lisans belirtilmemiştir. Aksi belirtilmedikçe tüm haklar yazar/yayınlayıcıya aittir. Lisanslama soruları için `4n0nym0us-tr` ile iletişime geçin.
 
 ---
 
-## Publishing / Yayın
+## 🔗 Links
 
-- **Published by / Yayınlayan:** Anonymous — `4n0nym0us-tr`
 - **Repository (GitHub):** https://github.com/4n0nym0us-tr/AnonymousService
 - **Mirror (self-hosted):** https://git.anonsec.tr/anonsec/anonymousservice
-- **Release assets:** `AnonymousService.zip` (bundled binaries + scripts)
+- **Releases:** https://github.com/4n0nym0us-tr/AnonymousService/releases
+- **Published by:** Anonymous — `4n0nym0us-tr`
