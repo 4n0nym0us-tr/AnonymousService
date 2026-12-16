@@ -131,6 +131,10 @@ sudo systemctl restart anonymousservice
 
 ---
 
+## 🚀 Quick start (Windows)
+
+Run **`AnonymousService-Launcher.exe`** as Administrator for a simple install/remove menu.
+
 ## 🐍 Installer launcher (Python)
 
 A cross-platform Python launcher is provided for convenience:
