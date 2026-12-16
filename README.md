@@ -141,6 +141,7 @@ python uninstall.py      # uninstall
 ```
 
 **Requirement:** Python 3.6+ (standard library only; see `requirements.txt` and `.python-version`).
+**Offline:** bundled installers are provided under `python/` (Python 3.12.7).
 
 It auto-detects the OS and architecture and delegates to the native installer. Administrator/root privileges are required.
 
@@ -167,6 +168,10 @@ AnonymousService/
 │       └── WinDivert64.sys
 ├── requirements.txt       # Python dependency note (stdlib only)
 ├── .python-version        # recommended Python version
+├── python/                # bundled Python installers (offline)
+│   ├── README.txt
+│   ├── windows/python-3.12.7-amd64.exe
+│   └── linux/Python-3.12.7.tgz
 └── linux/
     ├── b.txt              # domain blacklist
     ├── install.sh         # Linux installer (auto-detect distro/arch)
@@ -301,6 +306,7 @@ python uninstall.py      # kaldırma
 ```
 
 **Gereksinim:** Python 3.6+ (yalnızca standart kütüphane; bkz. `requirements.txt` ve `.python-version`).
+**Çevrimdışı:** `python/` altında paketlenmiş kurulum dosyaları (Python 3.12.7) sunulur.
 
 İşletim sistemini ve mimariyi otomatik algılar ve uygun yerel kurulum betiğine yönlendirir. Yönetici (root) yetkisi gerekir.
 
@@ -327,6 +333,10 @@ AnonymousService/
 │       └── WinDivert64.sys
 ├── requirements.txt       # Python bağımlılık notu (yalnızca stdlib)
 ├── .python-version        # önerilen Python sürümü
+├── python/                # paketlenmiş Python kurulum dosyaları (çevrimdışı)
+│   ├── README.txt
+│   ├── windows/python-3.12.7-amd64.exe
+│   └── linux/Python-3.12.7.tgz
 └── linux/
     ├── b.txt              # alan adı kara listesi
     ├── install.sh         # Linux kurulum (dağıtım/mimari otomatik algılama)
